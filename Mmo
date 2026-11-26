@@ -1,0 +1,26 @@
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local blockedUsers = {
+12345678
+}
+for _, id in ipairs(blockedUsers) do
+if LocalPlayer.UserId == id then
+LocalPlayer:Kick("تم سحب السكربت منك.")
+return
+end
+end
+local function setupAntiDamage(character)
+local humanoid = character:WaitForChild("Humanoid")
+local lastHealth = humanoid.Health
+humanoid.HealthChanged:Connect(function(newHealth)
+if newHealth < lastHealth then
+LocalPlayer:Kick("تم طردك تلقائياً بسبب تلقي ضرر!")
+end
+lastHealth = newHealth
+end)
+end
+
+if LocalPlayer.Character then
+setupAntiDamage(LocalPlayer.Character)
+end
+LocalPlayer.CharacterAdded:Connect(setupAntiDamage)
