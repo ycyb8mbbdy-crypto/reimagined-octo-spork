@@ -1,4 +1,5 @@
 local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
 local LocalPlayer = Players.LocalPlayer
 
 local blockedUsers = {
@@ -63,9 +64,81 @@ characterConnection = LocalPlayer.CharacterAdded:Connect(function(character)
 	end
 end)
 
--- تشغيل أولي حسب القيمة الحالية
-setAntiDamage(AntiDamageEnabled)
+-- إنشاء واجهة بسيطة (زر On / Off قابل للسحب)
+local function createToggleUI()
+	local parentGui = LocalPlayer:WaitForChild("PlayerGui")
+	pcall(function()
+		if CoreGui and gethui then
+			parentGui = gethui()
+		end
+	end)
 
--- مثال للاستخدام من زر أو أمر آخر:
--- setAntiDamage(true)  -- تشغيل (On)
--- setAntiDamage(false) -- إيقاف (Off)
+	local oldGui = parentGui:FindFirstChild("AntiDamageToggleGui")
+	if oldGui then
+		oldGui:Destroy()
+	end
+
+	local screenGui = Instance.new("ScreenGui")
+	screenGui.Name = "AntiDamageToggleGui"
+	screenGui.ResetOnSpawn = false
+	screenGui.Parent = parentGui
+
+	local frame = Instance.new("Frame")
+	frame.Name = "MainFrame"
+	frame.Size = UDim2.new(0, 170, 0, 72)
+	frame.Position = UDim2.new(0.5, -85, 0.15, 0)
+	frame.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+	frame.BorderSizePixel = 0
+	frame.Active = true
+	frame.Draggable = true
+	frame.Parent = screenGui
+
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 10)
+	corner.Parent = frame
+
+	local title = Instance.new("TextLabel")
+	title.Size = UDim2.new(1, -16, 0, 24)
+	title.Position = UDim2.new(0, 8, 0, 4)
+	title.BackgroundTransparency = 1
+	title.Text = "Anti Damage"
+	title.TextColor3 = Color3.fromRGB(235, 235, 240)
+	title.Font = Enum.Font.GothamBold
+	title.TextSize = 14
+	title.Parent = frame
+
+	local toggleBtn = Instance.new("TextButton")
+	toggleBtn.Size = UDim2.new(1, -20, 0, 32)
+	toggleBtn.Position = UDim2.new(0, 10, 0, 32)
+	toggleBtn.BorderSizePixel = 0
+	toggleBtn.Font = Enum.Font.GothamBold
+	toggleBtn.TextSize = 14
+	toggleBtn.Parent = frame
+
+	local btnCorner = Instance.new("UICorner")
+	btnCorner.CornerRadius = UDim.new(0, 8)
+	btnCorner.Parent = toggleBtn
+
+	local function refreshButton()
+		if AntiDamageEnabled then
+			toggleBtn.Text = "ON (شغال)"
+			toggleBtn.BackgroundColor3 = Color3.fromRGB(40, 167, 69)
+			toggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+		else
+			toggleBtn.Text = "OFF (مطفي)"
+			toggleBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+			toggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+		end
+	end
+
+	toggleBtn.MouseButton1Click:Connect(function()
+		setAntiDamage(not AntiDamageEnabled)
+		refreshButton()
+	end)
+
+	refreshButton()
+end
+
+-- تشغيل أولي حسب القيمة الحالية
+createToggleUI()
+setAntiDamage(AntiDamageEnabled)
