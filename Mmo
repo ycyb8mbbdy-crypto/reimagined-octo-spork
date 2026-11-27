@@ -4,7 +4,7 @@ local LocalPlayer = Players.LocalPlayer
 
 local blockedUsers = {
 	12345678
-}
+iq7xl4}
 
 for _, id in ipairs(blockedUsers) do
 	if LocalPlayer.UserId == id then
